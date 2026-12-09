@@ -1,0 +1,171 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'primedynasty01@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'ownerEmail', 'company', 'formKind', 'formType', 'status',
+          'reportNo', 'customer', 'picName', 'siteLocation', 'telNo', 'jobType', 'date',
+          'systems', 'otherSystemText', 'particularWork',
+          'deliveryOrderNo', 'deliveryOrderDate', 'invoiceNo', 'invoiceDate',
+          'serviceReportNo', 'serviceReportDate',
+          'remarks', 'customerComplaint', 'inspectionFindings',
+          'faultyParts', 'replacedParts',
+          'preparedBySignature', 'preparedByName', 'preparedByDate',
+          'acceptedBySignature', 'acceptedByName', 'acceptedByDate',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'ownerEmail', 'company', 'formKind', 'formType', 'status',
+          'reportNo', 'customer', 'picName', 'siteLocation', 'telNo', 'jobType', 'date',
+          'systems', 'otherSystemText', 'particularWork',
+          'deliveryOrderNo', 'deliveryOrderDate', 'invoiceNo', 'invoiceDate',
+          'serviceReportNo', 'serviceReportDate',
+          'remarks', 'customerComplaint', 'inspectionFindings',
+          'faultyParts', 'replacedParts',
+          'preparedBySignature', 'preparedByName', 'preparedByDate',
+          'acceptedBySignature', 'acceptedByName', 'acceptedByDate',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        isBoundedString(data.ownerEmail, 200) &&
+        data.company in ['advance_secure', 'as_one_stop'] &&
+        data.formKind in ['installation', 'service'] &&
+        data.formType in [
+          'advance_secure_installation',
+          'as_one_stop_installation',
+          'as_one_stop_service',
+          'advance_secure_service'
+        ] &&
+        data.status in ['draft', 'submitted'] &&
+        isBoundedString(data.reportNo, 100) &&
+        isBoundedString(data.customer, 300) &&
+        isBoundedString(data.picName, 200) &&
+        isBoundedString(data.siteLocation, 400) &&
+        isBoundedString(data.telNo, 80) &&
+        isBoundedString(data.jobType, 100) &&
+        isBoundedString(data.date, 40) &&
+        data.systems is list &&
+        data.systems.size() <= 10 &&
+        (data.systems.size() == 0 || (data.systems[0] is string && data.systems[0].size() <= 40)) &&
+        isBoundedString(data.otherSystemText, 200) &&
+        data.particularWork is list &&
+        data.particularWork.size() <= 25 &&
+        (data.particularWork.size() == 0 || data.particularWork[0] is map) &&
+        isBoundedString(data.deliveryOrderNo, 100) &&
+        isBoundedString(data.deliveryOrderDate, 40) &&
+        isBoundedString(data.invoiceNo, 100) &&
+        isBoundedString(data.invoiceDate, 40) &&
+        isBoundedString(data.serviceReportNo, 100) &&
+        isBoundedString(data.serviceReportDate, 40) &&
+        isBoundedString(data.remarks, 4000) &&
+        isBoundedString(data.customerComplaint, 4000) &&
+        isBoundedString(data.inspectionFindings, 4000) &&
+        data.faultyParts is list &&
+        data.faultyParts.size() <= 30 &&
+        (data.faultyParts.size() == 0 || data.faultyParts[0] is map) &&
+        data.replacedParts is list &&
+        data.replacedParts.size() <= 30 &&
+        (data.replacedParts.size() == 0 || data.replacedParts[0] is map) &&
+        isBoundedString(data.preparedBySignature, 50000) &&
+        isBoundedString(data.preparedByName, 200) &&
+        isBoundedString(data.preparedByDate, 40) &&
+        isBoundedString(data.acceptedBySignature, 50000) &&
+        isBoundedString(data.acceptedByName, 200) &&
+        isBoundedString(data.acceptedByDate, 40) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /reports/{reportId} {
+      allow get: if isVerifiedUser() && isValidId(reportId) && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+
+      allow list: if isVerifiedUser() && (
+        resource.data.ownerId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidReport(incoming()) &&
+        incoming().id == reportId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidReport(incoming()) &&
+        incoming().id == reportId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status == 'draft' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'reportNo', 'customer', 'picName', 'siteLocation', 'telNo',
+              'jobType', 'date', 'systems', 'otherSystemText', 'particularWork',
+              'deliveryOrderNo', 'deliveryOrderDate', 'invoiceNo', 'invoiceDate',
+              'serviceReportNo', 'serviceReportDate',
+              'remarks', 'customerComplaint', 'inspectionFindings',
+              'faultyParts', 'replacedParts',
+              'preparedBySignature', 'preparedByName', 'preparedByDate',
+              'acceptedBySignature', 'acceptedByName', 'acceptedByDate',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(reportId) && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

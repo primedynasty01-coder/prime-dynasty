@@ -1,0 +1,6 @@
+{
+  "name": "Installation & Service Report Management System",
+  "description": "Digital Installation Form and Service Job Report portal for AS One Stop Supply Sdn Bhd and Advance Secure Sdn Bhd.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

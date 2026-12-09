@@ -1,0 +1,240 @@
+{
+  "entities": {
+    "ReportRecord": {
+      "title": "ReportRecord",
+      "description": "An installation form or service job report submitted for Advance Secure Sdn Bhd or AS One Stop Supply Sdn Bhd.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique document identifier"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the technician or user who created the report"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Email address of the creator"
+        },
+        "company": {
+          "type": "string",
+          "enum": ["advance_secure", "as_one_stop"],
+          "description": "Company brand for the report"
+        },
+        "formKind": {
+          "type": "string",
+          "enum": ["installation", "service"],
+          "description": "Whether this is an Installation Form or Service Job Report"
+        },
+        "formType": {
+          "type": "string",
+          "enum": [
+            "advance_secure_installation",
+            "as_one_stop_installation",
+            "as_one_stop_service",
+            "advance_secure_service"
+          ],
+          "description": "Specific form template identifier"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "submitted"],
+          "description": "Workflow status of the report"
+        },
+        "reportNo": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Report number"
+        },
+        "customer": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Customer name"
+        },
+        "picName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Person in charge name"
+        },
+        "siteLocation": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Site or installation/service location"
+        },
+        "telNo": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Contact telephone number"
+        },
+        "jobType": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Job type such as NEW INSTALLATION or SERVICE"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Report date in YYYY-MM-DD"
+        },
+        "systems": {
+          "type": "array",
+          "description": "Selected system checkboxes (up to 10 items)"
+        },
+        "otherSystemText": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Specification when OTHERS system checkbox is selected"
+        },
+        "particularWork": {
+          "type": "array",
+          "description": "Particular work rows for installation forms (up to 25 rows)"
+        },
+        "deliveryOrderNo": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Delivery order number"
+        },
+        "deliveryOrderDate": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Delivery order date"
+        },
+        "invoiceNo": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Invoice number for installation forms"
+        },
+        "invoiceDate": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Invoice date for installation forms"
+        },
+        "serviceReportNo": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Service report number for service job reports"
+        },
+        "serviceReportDate": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Service report date for service job reports"
+        },
+        "remarks": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Remarks for installation forms"
+        },
+        "customerComplaint": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Customer complaint or reported issue for service reports"
+        },
+        "inspectionFindings": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Inspection and findings for service reports"
+        },
+        "faultyParts": {
+          "type": "array",
+          "description": "Faulty parts/equipment onsite rows (up to 30 rows)"
+        },
+        "replacedParts": {
+          "type": "array",
+          "description": "Replaced parts/equipment rows (up to 30 rows)"
+        },
+        "preparedBySignature": {
+          "type": "string",
+          "maxLength": 50000,
+          "description": "SVG path signature data for Prepared By / Service By"
+        },
+        "preparedByName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Name of technician who prepared or serviced"
+        },
+        "preparedByDate": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Date signed by technician"
+        },
+        "acceptedBySignature": {
+          "type": "string",
+          "maxLength": 50000,
+          "description": "SVG path signature data for Received / Accepted By"
+        },
+        "acceptedByName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Name of customer who received or accepted"
+        },
+        "acceptedByDate": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Date signed by customer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "ownerEmail",
+        "company",
+        "formKind",
+        "formType",
+        "status",
+        "reportNo",
+        "customer",
+        "picName",
+        "siteLocation",
+        "telNo",
+        "jobType",
+        "date",
+        "systems",
+        "otherSystemText",
+        "particularWork",
+        "deliveryOrderNo",
+        "deliveryOrderDate",
+        "invoiceNo",
+        "invoiceDate",
+        "serviceReportNo",
+        "serviceReportDate",
+        "remarks",
+        "customerComplaint",
+        "inspectionFindings",
+        "faultyParts",
+        "replacedParts",
+        "preparedBySignature",
+        "preparedByName",
+        "preparedByDate",
+        "acceptedBySignature",
+        "acceptedByName",
+        "acceptedByDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/reports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/ReportRecord"
+      },
+      "description": "Stores saved and submitted installation forms and service job reports."
+    }
+  }
+}
